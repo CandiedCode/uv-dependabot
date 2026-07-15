@@ -1,0 +1,62 @@
+---
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: daily
+    cooldown:
+      default-days: 5
+      semver-major-days: 15
+      semver-minor-days: 7
+      semver-patch-days: 3
+    labels:
+      - dependencies
+    groups:
+      required-approval-torch:
+        applies-to: version-updates
+        patterns:
+          - torch
+          - torchvision
+          - numpy
+          - transformers*
+          - tokenizers
+      test-dependencies:
+        patterns:
+          - pytest*
+          - schemathesis
+          - hypothesis*
+          - moto*
+      major:
+        applies-to: version-updates
+        exclude-patterns:
+          - torch
+          - torchvision
+          - numpy
+          - transformers*
+          - tokenizers
+          - pytest*
+          - schemathesis
+          - hypothesis*
+          - moto*
+        update-types:
+          - "major"
+      minor-and-patch:
+        applies-to: version-updates
+        exclude-patterns:
+          - torch
+          - torchvision
+          - numpy
+          - transformers*
+          - tokenizers
+          - pytest*
+          - schemathesis
+          - hypothesis*
+          - moto*
+        update-types:
+          - "minor"
+          - "patch"
+      security-updates:
+        patterns:
+          - "*"
+        applies-to: security-updates

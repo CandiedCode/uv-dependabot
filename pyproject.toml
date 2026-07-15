@@ -1,0 +1,358 @@
+[dependency-groups]
+all = [
+    {include-group = "build"},
+    {include-group = "ci"},
+    {include-group = "dev"},
+    {include-group = "docs"},
+    {include-group = "lint"},
+    {include-group = "test"},
+]
+build = [
+    "build==1.5.0",
+    "mypy==2.1.0",  # stubgen is included with mypy
+    "setuptools==83.0.0",
+    "twine==6.2.0",
+    "wheel==0.47.0",
+]
+# importlib_metadata and tomli are backports of future python stdlib modules used in the obfuscation tests.
+ci = [
+    "bandit==1.9.4",
+    "detect-secrets==1.5.0",
+    "licensecheck==2025.1.0",
+    "scanoss==1.53.1",
+]
+dev = [
+    "nvitop==1.7.0",
+    "pre-commit==4.6.0",
+    "psutil==7.2.2",
+]
+docs = [
+    "albumentations==2.0.8",
+    "griffe==2.1.0",
+    "hydra-core==1.3.4",
+    "json-repair==0.61.1",
+    "matplotlib==3.11.0",
+    "mike==2.2.0",
+    "mkdocs-autolinks-plugin==0.7.1",
+    "mkdocs-gen-files==0.6.1",
+    "mkdocs-jupyter==0.26.3",
+    "mkdocs-literate-nav==0.6.3",
+    "mkdocs-material==9.7.6",
+    "mkdocs-section-index==0.3.12",
+    "mkdocs==1.6.1",
+    "mkdocstrings-python==2.0.5",
+    "mkdocstrings==1.0.4",
+    "nltk==3.9.4",
+    "pycocotools==2.0.11",
+    "python-markdown-math==0.9",
+    "uv_dependabot[lightning]",
+    "uv_dependabot[tensorflow]",
+    "torchao==0.17.0",
+    "tqdm==4.67.3",
+]
+lint = [
+    "codespell==2.4.2",
+    "licenseheaders==0.8.8",
+    "mypy==2.1.0",
+    "pylint==4.0.6",
+    "pylint_google_style_guide_imports_enforcing==1.3.1",
+    "pyright==1.1.411",
+    "ruff==0.15.20",
+    "toml-sort==0.24.4",
+    "yamllint==1.38.0",
+]
+test = [
+    "coverage==7.14.3",
+    "hypothesis-torch==2.0.7",
+    "hypothesis==6.155.7",
+    "nbmake==1.5.5",
+    "parameterized==0.9.0",
+    "pytest-cov==7.1.0",
+    "pytest-subtests==0.15.0",
+    "pytest-xdist==3.8.0",
+    "pytest==9.1.1",
+]
+
+[project]
+# https://packaging.python.org/en/latest/specifications/declaring-project-metadata/
+authors = [{name = "JCwag", email = "candiedcode@gmail.com"}]
+description = "UV Dependabot, home of the Stained Glass Transform."
+dynamic = ["version"]
+keywords = []
+license-files = ["LICENSE"]
+name = "uv_dependabot"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+# https://pypi.org/classifiers/
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: GPU",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: English",
+    "Operating System :: POSIX",
+    "Operating System :: Unix",
+    "Private :: Do Not Upload",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+# do not make dependencies which are tied to specific torch versions required; add them as optional dependencies
+# exception: liger-kernel (and its triton dependency) are required because loss/divergences.py's
+# fused_linear_masked_kl_divergence dispatches to liger's CUDA kernel; the pure-PyTorch fallback covers non-CUDA at runtime
+# for new builtins, please create another optional dependency
+dependencies = [
+    "accelerate==1.14.0",
+    "deprecated==1.3.1",
+    "gitpython==3.1.50",
+    "liger-kernel==0.8.0",
+    "lm_eval[ifeval]==0.4.12",
+    "peft==0.19.1",
+    "pybase64>=1.4.2,<=1.4.3",
+    "safetensors>=0.6.2,<0.8.1",
+    "segmentation_models_pytorch==0.5.0",
+    "torch>=2.11.0,<2.13",
+    "torchmetrics==1.9.0",
+    "torchtune==0.6.1",
+    "torchvision>=0.25.0,<0.28",
+    "transformers[torch]==5.12.1",
+    "types-Deprecated==1.3.1.20260520",
+    "typing_extensions==4.15.0",
+]
+
+[project.optional-dependencies]
+# for new builtins, please create another optional dependency
+all = [
+    "uv_dependabot[bfcl_eval]",
+    "uv_dependabot[huggingface]",
+    "uv_dependabot[lightning]",
+    "uv_dependabot[lm_eval]",
+    "uv_dependabot[torchao]",
+]
+bfcl_eval = [
+    "bfcl-eval==2026.3.23",
+    "soundfile==0.14.0",
+]
+huggingface = [
+    "datasets==5.0.0",
+    "huggingface_hub[hf_xet]==1.21.0",
+    "tokenizers==0.22.2",  # Pinning to match transformers
+]
+lightning = [
+    "lightning==2.6.5",
+    "pytorch-lightning==2.6.5",  # narrow lightning's dependency range; unpinning also leads to installation failure while attempting to solve using lower versions
+    "tensorboard==2.21.0",
+    "torchmetrics[text]==1.9.0",
+    "wandb==0.28.0",
+]
+lm_eval = [
+    "bitsandbytes==0.49.2 ; sys_platform == 'linux'",
+    # Mac builds of Bitsandbytes are not available in the PyPI repository, so we use a git commit hash.
+    # When updating bitsandbytes, update the commit hash to the corresponding commit hash for the latest release.
+    "bitsandbytes@git+https://github.com/bitsandbytes-foundation/bitsandbytes@f0e6ca31b32c4744a9cee4e31610b25796cbf778 ; sys_platform == 'darwin'",
+    "uv_dependabot[torchao]",
+]
+tensorflow = [
+    "tensorflow==2.21.0 ; sys_platform == 'darwin'",
+    "tensorflow[and-cuda]==2.21.0 ; sys_platform=='linux' and platform_machine == 'x86_64'",
+]
+torch-2-11 = [
+    "causal-conv1d @ https://github.com/qthequartermasterman/causal-conv1d/releases/download/v1.6.2.post1/causal_conv1d-1.6.2.post1+cu13torch2.11cxx11abiTRUE-cp312-cp312-linux_aarch64.whl#sha256=7facfbeef1dcd51b3c9046d310a5c5115e5e4df01c32d6943b7509c826e10abf ; python_version=='3.12' and sys_platform=='linux' and platform_machine == 'aarch64'",
+    "causal-conv1d @ https://github.com/qthequartermasterman/causal-conv1d/releases/download/v1.6.2.post1/causal_conv1d-1.6.2.post1+cu13torch2.11cxx11abiTRUE-cp312-cp312-linux_x86_64.whl#sha256=e4cecdf743816b1e13908046327f56ff25324dcb8c9e0903f918f572ea3ce1f3 ; python_version=='3.12' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "causal-conv1d @ https://github.com/qthequartermasterman/causal-conv1d/releases/download/v1.6.2.post1/causal_conv1d-1.6.2.post1+cu13torch2.11cxx11abiTRUE-cp313-cp313-linux_aarch64.whl#sha256=ee3e2102ffdf2065d2779ceaa900bd79efe47554c9843f38e8290dd81acf92c9 ; python_version=='3.13' and sys_platform=='linux' and platform_machine == 'aarch64'",
+    "causal-conv1d @ https://github.com/qthequartermasterman/causal-conv1d/releases/download/v1.6.2.post1/causal_conv1d-1.6.2.post1+cu13torch2.11cxx11abiTRUE-cp313-cp313-linux_x86_64.whl#sha256=be797a050abe1b50ef06d7a4875f305fad015d5de46b8591601978a99d733950 ; python_version=='3.13' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "executorch==1.2.0",
+    "flash-attn @ https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.9.4/flash_attn-2.8.3+cu130torch2.11-cp311-cp311-linux_x86_64.whl#sha256=8bf21c47ea042440801924f652906d4215eb199050873bc755baac4f3fe6f5da ; python_version=='3.11' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "flash-attn @ https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.9.4/flash_attn-2.8.3+cu130torch2.11-cp312-cp312-linux_x86_64.whl#sha256=173b0e1a5d6a0becb4ce11b755605c4b20289a6d17816a00cfd7a69078c3e612 ; python_version=='3.12' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "flash-attn @ https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.9.4/flash_attn-2.8.3+cu130torch2.11-cp313-cp313-linux_x86_64.whl#sha256=f4161833c5a710ab4ab409c0fbdb7a6971b46513646e07f0ff59b19cc98880b0 ; python_version=='3.13' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "flash-attn-4[cu13]==4.0.0b19 ; sys_platform=='linux' and platform_machine == 'x86_64'",
+    "mamba-ssm @ https://github.com/qthequartermasterman/mamba-ssm/releases/download/v2.3.2.post1/mamba_ssm-2.3.2.post1+cu13torch2.11cxx11abiTRUE-cp312-cp312-linux_aarch64.whl#sha256=601d910f0554a0624e60f6069e309cc1bbb366fb7d78409f01d489414abc8209 ; python_version=='3.12' and sys_platform=='linux' and platform_machine == 'aarch64'",
+    "mamba-ssm @ https://github.com/qthequartermasterman/mamba-ssm/releases/download/v2.3.2.post1/mamba_ssm-2.3.2.post1+cu13torch2.11cxx11abiTRUE-cp312-cp312-linux_x86_64.whl#sha256=6b08d9c54d3f530463003de4f1bc447eabd50edfa5e29e15affe28f53b5d845e ; python_version=='3.12' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "mamba-ssm @ https://github.com/qthequartermasterman/mamba-ssm/releases/download/v2.3.2.post1/mamba_ssm-2.3.2.post1+cu13torch2.11cxx11abiTRUE-cp313-cp313-linux_aarch64.whl#sha256=6d6197da12302767ef04a6d198e0286f841409140cd26e82d4b6948c55bb3e64 ; python_version=='3.13' and sys_platform=='linux' and platform_machine == 'aarch64'",
+    "mamba-ssm @ https://github.com/qthequartermasterman/mamba-ssm/releases/download/v2.3.2.post1/mamba_ssm-2.3.2.post1+cu13torch2.11cxx11abiTRUE-cp313-cp313-linux_x86_64.whl#sha256=968b48952b7f9cfd8f5713bdf6f34cb5a8afb29a1c8b5f67e43684c25ddc194f ; python_version=='3.13' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "uv_dependabot[torch-extra-2-X]",
+    "torch==2.11.0",
+    "torchvision==0.26.0",
+    "triton @ git+https://github.com/triton-lang/triton@v3.7.1#egg=triton ; sys_platform=='darwin' and platform_machine == 'arm64'",
+]
+torch-2-11-cu12-8 = [
+    "causal-conv1d @ https://github.com/qthequartermasterman/causal-conv1d/releases/download/v1.6.2.post1/causal_conv1d-1.6.2.post1+cu12torch2.11cxx11abiTRUE-cp312-cp312-linux_aarch64.whl#sha256=79e5970543914a25d7e731c1d6fda4e09895f8249cc2d0ef6469b1e73df1d83f ; python_version=='3.12' and sys_platform=='linux' and platform_machine == 'aarch64'",
+    "causal-conv1d @ https://github.com/qthequartermasterman/causal-conv1d/releases/download/v1.6.2.post1/causal_conv1d-1.6.2.post1+cu12torch2.11cxx11abiTRUE-cp312-cp312-linux_x86_64.whl#sha256=7d3e9f53f2c387a6ebce3e5cbb10c5fd57759a835fe8146823f5551756728d36 ; python_version=='3.12' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "causal-conv1d @ https://github.com/qthequartermasterman/causal-conv1d/releases/download/v1.6.2.post1/causal_conv1d-1.6.2.post1+cu12torch2.11cxx11abiTRUE-cp313-cp313-linux_aarch64.whl#sha256=4115ea5740dfffd9f76a68f6a1ddd72495ba64175ba66948c8585a60ab2cd16c ; python_version=='3.13' and sys_platform=='linux' and platform_machine == 'aarch64'",
+    "causal-conv1d @ https://github.com/qthequartermasterman/causal-conv1d/releases/download/v1.6.2.post1/causal_conv1d-1.6.2.post1+cu12torch2.11cxx11abiTRUE-cp313-cp313-linux_x86_64.whl#sha256=c886615ff4b08e32bc457169ad168fcab527a598e21dae204ae38d011934134a ; python_version=='3.13' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "executorch==1.2.0",
+    "flash-attn @ https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.9.4/flash_attn-2.8.3+cu128torch2.11-cp311-cp311-linux_x86_64.whl#sha256=994711e6dd6665a2ff6c94ca54b8ba147a2b413b1ef5a53d0504d50ea175f838 ; python_version=='3.11' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "flash-attn @ https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.9.4/flash_attn-2.8.3+cu128torch2.11-cp312-cp312-linux_x86_64.whl#sha256=a16162f436286cc03ebbfb174c0853343ed98ae13c37abf1042947668ec40549 ; python_version=='3.12' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "flash-attn @ https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.9.4/flash_attn-2.8.3+cu128torch2.11-cp313-cp313-linux_x86_64.whl#sha256=77187e6624e7027869812aff3a989eae69a95e59d0098a45bf867782779f798c ; python_version=='3.13' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "flash-attn-4==4.0.0b19 ; sys_platform=='linux' and platform_machine == 'x86_64'",
+    "mamba-ssm @ https://github.com/qthequartermasterman/mamba-ssm/releases/download/v2.3.2.post1/mamba_ssm-2.3.2.post1+cu12torch2.11cxx11abiTRUE-cp312-cp312-linux_aarch64.whl#sha256=5246c716b4ac009df92e8d9195822edd36aeb37e125eba84360f3e8240635c75 ; python_version=='3.12' and sys_platform=='linux' and platform_machine == 'aarch64'",
+    "mamba-ssm @ https://github.com/qthequartermasterman/mamba-ssm/releases/download/v2.3.2.post1/mamba_ssm-2.3.2.post1+cu12torch2.11cxx11abiTRUE-cp312-cp312-linux_x86_64.whl#sha256=001afa21e722d6cc3d52988c8e4ee7ef821fb7a8aa6fe6cb7f03fb51737c9e7f ; python_version=='3.12' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "mamba-ssm @ https://github.com/qthequartermasterman/mamba-ssm/releases/download/v2.3.2.post1/mamba_ssm-2.3.2.post1+cu12torch2.11cxx11abiTRUE-cp313-cp313-linux_aarch64.whl#sha256=28e7dd209cf790d9a5771ee2b341f56f3e2933bd58be75d4de31ad9fc9aa2829 ; python_version=='3.13' and sys_platform=='linux' and platform_machine == 'aarch64'",
+    "mamba-ssm @ https://github.com/qthequartermasterman/mamba-ssm/releases/download/v2.3.2.post1/mamba_ssm-2.3.2.post1+cu12torch2.11cxx11abiTRUE-cp313-cp313-linux_x86_64.whl#sha256=27a6f5283c776d82ce41f56c35ca12112dcd92d4930c3db5ce57d9000e8e66dd ; python_version=='3.13' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "uv_dependabot[torch-extra-2-X]",
+    "torch @ https://download.pytorch.org/whl/cu128/torch-2.11.0%2Bcu128-cp311-cp311-manylinux_2_28_x86_64.whl#sha256=c9a7ca4c74fae10a58e6175b4b2cea953f9322bb6562bbf339ad6a05f52190ad ; python_version=='3.11' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "torch @ https://download.pytorch.org/whl/cu128/torch-2.11.0%2Bcu128-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=d252cf975fb18c94a85336323ad425f473df56dab35a44b00399bd70c7a3b997 ; python_version=='3.12' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "torch @ https://download.pytorch.org/whl/cu128/torch-2.11.0%2Bcu128-cp313-cp313-manylinux_2_28_x86_64.whl#sha256=db964b33c55035a72ab3e2162287af8f1cc276039c65d015740cc88c26dcedf7 ; python_version=='3.13' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "torchvision @ https://download-r2.pytorch.org/whl/cu128/torchvision-0.26.0%2Bcu128-cp311-cp311-manylinux_2_28_x86_64.whl#sha256=8f2629d056570c929b0a1d5473d9cb0320b90bda1764bda353553a72cc6b2069 ; python_version=='3.11' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "torchvision @ https://download-r2.pytorch.org/whl/cu128/torchvision-0.26.0%2Bcu128-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=ccf26b4b659cfce6f2208cb8326071d51c70219a34856dfdf468d1e19af52c0d ; python_version=='3.12' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "torchvision @ https://download-r2.pytorch.org/whl/cu128/torchvision-0.26.0%2Bcu128-cp313-cp313-manylinux_2_28_x86_64.whl#sha256=cb1f6184a7ba30fba40580e1a01a6604a86c55e79fdda187f40116ee680441ec ; python_version=='3.13' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "triton @ git+https://github.com/triton-lang/triton@v3.7.1#egg=triton ; sys_platform=='darwin' and platform_machine == 'arm64'",
+]
+torch-2-12 = [
+    "causal-conv1d @ https://github.com/qthequartermasterman/causal-conv1d/releases/download/v1.6.2.post1/causal_conv1d-1.6.2.post1+cu13torch2.12cxx11abiTRUE-cp312-cp312-linux_aarch64.whl#sha256=fc6343c4ebe1239e8ef4165d04ac0213c5e2d07a147d66a3cff68d349b100260 ; python_version=='3.12' and sys_platform=='linux' and platform_machine == 'aarch64'",
+    "causal-conv1d @ https://github.com/qthequartermasterman/causal-conv1d/releases/download/v1.6.2.post1/causal_conv1d-1.6.2.post1+cu13torch2.12cxx11abiTRUE-cp312-cp312-linux_x86_64.whl#sha256=03273f5dfd473c041ea549c5cc850579bb571a82ada7017454ba9296cf325141 ; python_version=='3.12' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "causal-conv1d @ https://github.com/qthequartermasterman/causal-conv1d/releases/download/v1.6.2.post1/causal_conv1d-1.6.2.post1+cu13torch2.12cxx11abiTRUE-cp313-cp313-linux_aarch64.whl#sha256=7225b684377421957bd0d27bccb065bc9ff9696dc5dfea1c2333cce7a8060133 ; python_version=='3.13' and sys_platform=='linux' and platform_machine == 'aarch64'",
+    "causal-conv1d @ https://github.com/qthequartermasterman/causal-conv1d/releases/download/v1.6.2.post1/causal_conv1d-1.6.2.post1+cu13torch2.12cxx11abiTRUE-cp313-cp313-linux_x86_64.whl#sha256=3cd5aee7e0ee54b4fe4769ac71fd4ae075915cf022b0d08d33246e17338b8ade ; python_version=='3.13' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "executorch==1.3.1",
+    "flash-attn @ https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.9.17/flash_attn-2.8.3+cu130torch2.12-cp311-cp311-linux_x86_64.whl#sha256=ba56c47a7553f3833c2f6db01340545256542736d1a664c0e229a2b31b372995 ; python_version=='3.11' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "flash-attn @ https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.9.17/flash_attn-2.8.3+cu130torch2.12-cp312-cp312-linux_x86_64.whl#sha256=1c0a88bbccf34378a24b580dc55b2e6b852ced1486510ba03bd309ef36a018e5 ; python_version=='3.12' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "flash-attn @ https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.9.17/flash_attn-2.8.3+cu130torch2.12-cp313-cp313-linux_x86_64.whl#sha256=65396c44e7e4ad10d7a427eccdd7ddaca6ea3dde148dd5ea5cac15a00bc089ae ; python_version=='3.13' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "flash-attn @ https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.9.22/flash_attn-2.8.3+cu130torch2.12-cp311-cp311-linux_aarch64.whl#sha256=454b289fb97c6591e68ae4893a22220d48520a5b65afac92d673603593b83042 ; python_version=='3.11' and sys_platform=='linux' and platform_machine == 'aarch64'",
+    "flash-attn @ https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.9.22/flash_attn-2.8.3+cu130torch2.12-cp312-cp312-linux_aarch64.whl#sha256=3274144f92481df3d7deefae087ed5449b06389507de1f97d9b8109e053c6ff3 ; python_version=='3.12' and sys_platform=='linux' and platform_machine == 'aarch64'",
+    "flash-attn @ https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.9.22/flash_attn-2.8.3+cu130torch2.12-cp313-cp313-linux_aarch64.whl#sha256=81df1a328bd3aeeccede078b68366b74cfd948ee7bcb26fe4fd9988c6a3025ef ; python_version=='3.13' and sys_platform=='linux' and platform_machine == 'aarch64'",
+    "flash-attn-4[cu13]==4.0.0b19 ; sys_platform=='linux'",
+    "mamba-ssm @ https://github.com/qthequartermasterman/mamba-ssm/releases/download/v2.3.2.post1/mamba_ssm-2.3.2.post1+cu13torch2.12cxx11abiTRUE-cp312-cp312-linux_aarch64.whl#sha256=48a9e9b466db07d4fb115c59763a56e204e31f942d6aa6bce1d94be5bf91cb42 ; python_version=='3.12' and sys_platform=='linux' and platform_machine == 'aarch64'",
+    "mamba-ssm @ https://github.com/qthequartermasterman/mamba-ssm/releases/download/v2.3.2.post1/mamba_ssm-2.3.2.post1+cu13torch2.12cxx11abiTRUE-cp312-cp312-linux_x86_64.whl#sha256=a30f50e5ae403f3619fe5dee973fad2d995085ffa442c846d69be5449859a68e ; python_version=='3.12' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "mamba-ssm @ https://github.com/qthequartermasterman/mamba-ssm/releases/download/v2.3.2.post1/mamba_ssm-2.3.2.post1+cu13torch2.12cxx11abiTRUE-cp313-cp313-linux_aarch64.whl#sha256=1f640f32526c4a850b61ea991a0a38db5f6d22f61374235e35bfd3690260d4b3 ; python_version=='3.13' and sys_platform=='linux' and platform_machine == 'aarch64'",
+    "mamba-ssm @ https://github.com/qthequartermasterman/mamba-ssm/releases/download/v2.3.2.post1/mamba_ssm-2.3.2.post1+cu13torch2.12cxx11abiTRUE-cp313-cp313-linux_x86_64.whl#sha256=90c717969e2eda70044b12cc16898ee331cb68c53c406fb7db2dd21ddceda972 ; python_version=='3.13' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "uv_dependabot[torch-extra-2-X]",
+    "torch==2.12.1",
+    "torchvision==0.27.1",
+    "triton @ git+https://github.com/triton-lang/triton@v3.7.1#egg=triton ; sys_platform=='darwin' and platform_machine == 'arm64'",
+]
+torch-2-12-cu13-2 = [
+    "causal-conv1d @ https://github.com/qthequartermasterman/causal-conv1d/releases/download/v1.6.2.post1/causal_conv1d-1.6.2.post1+cu13torch2.12cxx11abiTRUE-cp312-cp312-linux_aarch64.whl#sha256=fc6343c4ebe1239e8ef4165d04ac0213c5e2d07a147d66a3cff68d349b100260 ; python_version=='3.12' and sys_platform=='linux' and platform_machine == 'aarch64'",
+    "causal-conv1d @ https://github.com/qthequartermasterman/causal-conv1d/releases/download/v1.6.2.post1/causal_conv1d-1.6.2.post1+cu13torch2.12cxx11abiTRUE-cp312-cp312-linux_x86_64.whl#sha256=03273f5dfd473c041ea549c5cc850579bb571a82ada7017454ba9296cf325141 ; python_version=='3.12' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "causal-conv1d @ https://github.com/qthequartermasterman/causal-conv1d/releases/download/v1.6.2.post1/causal_conv1d-1.6.2.post1+cu13torch2.12cxx11abiTRUE-cp313-cp313-linux_aarch64.whl#sha256=7225b684377421957bd0d27bccb065bc9ff9696dc5dfea1c2333cce7a8060133 ; python_version=='3.13' and sys_platform=='linux' and platform_machine == 'aarch64'",
+    "causal-conv1d @ https://github.com/qthequartermasterman/causal-conv1d/releases/download/v1.6.2.post1/causal_conv1d-1.6.2.post1+cu13torch2.12cxx11abiTRUE-cp313-cp313-linux_x86_64.whl#sha256=3cd5aee7e0ee54b4fe4769ac71fd4ae075915cf022b0d08d33246e17338b8ade ; python_version=='3.13' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "executorch==1.3.1",
+    "flash-attn @ https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.9.17/flash_attn-2.8.3+cu132torch2.12-cp311-cp311-linux_x86_64.whl#sha256=8f43ce744f2a0b71950635af8ecfe938970c326496bfa1110451aeebd92927fa ; python_version=='3.11' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "flash-attn @ https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.9.17/flash_attn-2.8.3+cu132torch2.12-cp312-cp312-linux_x86_64.whl#sha256=875c1a10d3659deb5484496bfd66aa9149dd3012801fcbbac0bfefaa57ccc4d1 ; python_version=='3.12' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "flash-attn @ https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.9.17/flash_attn-2.8.3+cu132torch2.12-cp313-cp313-linux_x86_64.whl#sha256=f42938baa6928477426435bd479fe62b27b12b9fe0cc54019e43a3637c1a5cf6 ; python_version=='3.13' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "flash-attn @ https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.9.22/flash_attn-2.8.3+cu132torch2.12-cp311-cp311-linux_aarch64.whl#sha256=a9299b01dcfeb6c1751cb418f56007d2a53aab60ae6ce172c2368fa582aecbdd ; python_version=='3.11' and sys_platform=='linux' and platform_machine == 'aarch64'",
+    "flash-attn @ https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.9.22/flash_attn-2.8.3+cu132torch2.12-cp312-cp312-linux_aarch64.whl#sha256=0531bd4d801c1ee3da3474614cea52dcde4d41e6a74e7c3811cfcd9263a498f7 ; python_version=='3.12' and sys_platform=='linux' and platform_machine == 'aarch64'",
+    "flash-attn @ https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.9.22/flash_attn-2.8.3+cu132torch2.12-cp313-cp313-linux_aarch64.whl#sha256=34304ebe2047de9ec400baf7633431033602a05e5297a32f23d6bc2d674254aa ; python_version=='3.13' and sys_platform=='linux' and platform_machine == 'aarch64'",
+    "flash-attn-4[cu13]==4.0.0b19 ; sys_platform=='linux'",
+    "mamba-ssm @ https://github.com/qthequartermasterman/mamba-ssm/releases/download/v2.3.2.post1/mamba_ssm-2.3.2.post1+cu13torch2.12cxx11abiTRUE-cp312-cp312-linux_aarch64.whl#sha256=48a9e9b466db07d4fb115c59763a56e204e31f942d6aa6bce1d94be5bf91cb42 ; python_version=='3.12' and sys_platform=='linux' and platform_machine == 'aarch64'",
+    "mamba-ssm @ https://github.com/qthequartermasterman/mamba-ssm/releases/download/v2.3.2.post1/mamba_ssm-2.3.2.post1+cu13torch2.12cxx11abiTRUE-cp312-cp312-linux_x86_64.whl#sha256=a30f50e5ae403f3619fe5dee973fad2d995085ffa442c846d69be5449859a68e ; python_version=='3.12' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "mamba-ssm @ https://github.com/qthequartermasterman/mamba-ssm/releases/download/v2.3.2.post1/mamba_ssm-2.3.2.post1+cu13torch2.12cxx11abiTRUE-cp313-cp313-linux_aarch64.whl#sha256=1f640f32526c4a850b61ea991a0a38db5f6d22f61374235e35bfd3690260d4b3 ; python_version=='3.13' and sys_platform=='linux' and platform_machine == 'aarch64'",
+    "mamba-ssm @ https://github.com/qthequartermasterman/mamba-ssm/releases/download/v2.3.2.post1/mamba_ssm-2.3.2.post1+cu13torch2.12cxx11abiTRUE-cp313-cp313-linux_x86_64.whl#sha256=90c717969e2eda70044b12cc16898ee331cb68c53c406fb7db2dd21ddceda972 ; python_version=='3.13' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "uv_dependabot[torch-extra-2-X]",
+    "torch @ https://download-r2.pytorch.org/whl/cu132/torch-2.12.1%2Bcu132-cp311-cp311-manylinux_2_28_aarch64.whl#sha256=3ac59e3148b6ca976d766769115a2c579e457521774b2866c06d5d462d5a8655 ; python_version=='3.11' and sys_platform=='linux' and platform_machine == 'aarch64'",
+    "torch @ https://download-r2.pytorch.org/whl/cu132/torch-2.12.1%2Bcu132-cp311-cp311-manylinux_2_28_x86_64.whl#sha256=43e440e446add4ccb675bfdfd9b35bbb9ab61d22511f2ebe0749255040c2d6b9 ; python_version=='3.11' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "torch @ https://download-r2.pytorch.org/whl/cu132/torch-2.12.1%2Bcu132-cp312-cp312-manylinux_2_28_aarch64.whl#sha256=8139af68deafa649e0f0313684791e93ab4269ecf550535284dbfb549fdac41a ; python_version=='3.12' and sys_platform=='linux' and platform_machine == 'aarch64'",
+    "torch @ https://download-r2.pytorch.org/whl/cu132/torch-2.12.1%2Bcu132-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=b18be7b089e85324b18d26aba82d0e6de896d884568349e1d6832498fbdffdb3 ; python_version=='3.12' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "torch @ https://download-r2.pytorch.org/whl/cu132/torch-2.12.1%2Bcu132-cp313-cp313-manylinux_2_28_aarch64.whl#sha256=a0d796b09e2cdf6d049edb3491305d531d213045a3cdc30f608df4a5fb68f44d ; python_version=='3.13' and sys_platform=='linux' and platform_machine == 'aarch64'",
+    "torch @ https://download-r2.pytorch.org/whl/cu132/torch-2.12.1%2Bcu132-cp313-cp313-manylinux_2_28_x86_64.whl#sha256=934837287305234dc0e111ca004fbdd413da888af022cd21d76647e4fd28ed8e ; python_version=='3.13' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "torchvision @ https://download-r2.pytorch.org/whl/cu132/torchvision-0.27.1%2Bcu132-cp311-cp311-manylinux_2_28_aarch64.whl#sha256=94f1a4a15ca82af0402c73f683eebb68cff258f918f836748d53ab79395be924 ; python_version=='3.11' and sys_platform=='linux' and platform_machine == 'aarch64'",
+    "torchvision @ https://download-r2.pytorch.org/whl/cu132/torchvision-0.27.1%2Bcu132-cp311-cp311-manylinux_2_28_x86_64.whl#sha256=2bf93a3b18ded415bf05fef26755c485808827ab54809dc786bbee5ec1930753 ; python_version=='3.11' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "torchvision @ https://download-r2.pytorch.org/whl/cu132/torchvision-0.27.1%2Bcu132-cp312-cp312-manylinux_2_28_aarch64.whl#sha256=cd58f5e0e48648ab797a995df73e1b33bc5ae711d2a7d2103ab50adcc2b0bcc2 ; python_version=='3.12' and sys_platform=='linux' and platform_machine == 'aarch64'",
+    "torchvision @ https://download-r2.pytorch.org/whl/cu132/torchvision-0.27.1%2Bcu132-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=679aedb2c3c3c72fdbbd8bb716cac3abc023da972e435e4cebaa7c9cb92074f4 ; python_version=='3.12' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "torchvision @ https://download-r2.pytorch.org/whl/cu132/torchvision-0.27.1%2Bcu132-cp313-cp313-manylinux_2_28_aarch64.whl#sha256=5844208ce2cd08c6a1f131cf3ecc669731554bee4a59eec422f0bda708c65014 ; python_version=='3.13' and sys_platform=='linux' and platform_machine == 'aarch64'",
+    "torchvision @ https://download-r2.pytorch.org/whl/cu132/torchvision-0.27.1%2Bcu132-cp313-cp313-manylinux_2_28_x86_64.whl#sha256=3ceed33155792742836af3a9a4bbe9ac2960cafac2a25be4e7a3188bbadd66b5 ; python_version=='3.13' and sys_platform=='linux' and platform_machine == 'x86_64'",
+    "triton @ git+https://github.com/triton-lang/triton@v3.7.1#egg=triton ; sys_platform=='darwin' and platform_machine == 'arm64'",
+]
+torch-extra-2-X = [
+    "flash-linear-attention>=0.5.0",
+    "numpy==2.4.6",
+    "optimum-executorch>=0.1.0,<2",
+]
+torchao = [
+    "torchao>=0.17.0",
+]
+
+[tool.check-manifest]
+ignore = [
+    ".changes",
+    ".changes/*",
+    ".coveragerc",
+    ".dependabot",
+    ".dependabot/*",
+    ".github",
+    ".github/*",
+    "CHANGELOG.rst",
+    "CODE_OF_CONDUCT.md",
+    "CONTRIBUTING.md",
+    "dataset",
+    "dataset/*",
+    "docs",
+    "docs/*",
+    "requirements*",
+    "saved",
+    "saved/*",
+    "scripts",
+    "scripts/*",
+    "tests",
+    "tests/*",
+    "tox.ini",
+]
+
+[tool.distutils.bdist_wheel]
+universal = false
+
+[tool.setuptools.dynamic]
+version = {attr = "uv_dependabot.__version__"}
+
+# https://setuptools.pypa.io/en/latest/userguide/pyproject_config.html
+[tool.setuptools.package-data]
+uv_dependabot = ["**/*.pyc", "**/*.pyi", "py.typed"]
+
+[tool.setuptools.packages.find]
+exclude = [
+    "tests.*",
+]  # exclude packages matching these glob patterns (empty by default)
+include = [
+    "uv_dependabot*",
+]  # package names should match these glob patterns (["*"] by default)
+where = ["."]  # list of folders that contain the packages (["."] by default)
+
+[tool.tomlsort]
+in_place = true
+sort_inline_arrays = true
+sort_table_keys = true
+spaces_before_inline_comment = 2
+spaces_indent_inline_array = 4
+trailing_comma_inline_array = true
+
+[tool.tomlsort.overrides]
+"project".table_keys = false
+
+[tool.uv]
+conflicts = [
+    # TensorFlow's CUDA dependencies conflict with these Linux
+    # Torch/CUDA profiles. Torch 2.11 should be assessed separately:
+    # currently your configuration intentionally allows it.
+    [
+        {extra = "tensorflow"},
+        {extra = "torch-2-12"},
+        {extra = "torch-2-12-cu13-2"},
+    ],
+    # Exactly one Torch runtime may be selected.
+    [
+        {extra = "torch-2-11"},
+        {extra = "torch-2-11-cu12-8"},
+        {extra = "torch-2-12"},
+        {extra = "torch-2-12-cu13-2"},
+    ],
+]
+constraint-dependencies = [
+    "ultralytics<0.0.0a0",  # Forbids UV from installing any Ultralytics version.
+]
+no-build-isolation-package = [
+    "causal-conv1d",  # setup.py imports torch to locate CUDA at build time; needs the parent env's torch.
+]
+override-dependencies = [
+    "filelock>=3.20.1",  # Force because of BFCL pinning to version 3.20.0 which has security issues.
+    "numpy>=1.26.4",  # Force a modern NumPy version to resolve bfcl-eval's stricter NumPy pin and avoid resolver conflicts.
+    "pytest==9.1.1",  # Force executorch to accept pytest 9.x used by our test group.
+    "setuptools>=83.0.0",  # Force torch to use a newer setuptools version.
+    "torchao>=0.17.0",  # Force executorch to accept torchao 0.17.x; older executorch pins torchao==0.14/0.15 but is compatible with 0.17.
+    "transformers==5.12.1",  # Force optimum-executorch to accept transformers 5.x.
+]
+# Flash attention 4 requires pre-release versions to be allowed.
+prerelease = "if-necessary-or-explicit"
