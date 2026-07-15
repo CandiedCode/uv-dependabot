@@ -1,0 +1,2 @@
+# uv-dependabot
+uv-dependabot
